@@ -13,4 +13,9 @@ describe("getRandomQuote", () => {
   test("QUOTES pool is not empty", () => {
     expect(QUOTES.length).toBeGreaterThan(0);
   });
+
+  test("returns a deterministic quote when rng is injected", () => {
+    const fixedRng = () => 0;
+    expect(getRandomQuote(QUOTES, fixedRng)).toBe(QUOTES[0]);
+  });
 });

@@ -13,9 +13,12 @@ const QUOTES = [
   "Focus on being productive instead of busy.",
 ];
 
-function getRandomQuote() {
-  const index = Math.floor(Math.random() * QUOTES.length);
-  return QUOTES[index];
+// pool and rng are injectable so tests can assert a specific outcome
+// instead of only "it's some string in the pool" (addresses self-review
+// note #1 in PR_DESCRIPTION.md — deterministic tests, less flaky at scale).
+function getRandomQuote(pool = QUOTES, rng = Math.random) {
+  const index = Math.floor(rng() * pool.length);
+  return pool[index];
 }
 
 module.exports = { getRandomQuote, QUOTES };
