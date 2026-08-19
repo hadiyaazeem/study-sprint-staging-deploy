@@ -1,0 +1,36 @@
+name: Deploy to Staging
+
+# Runs automatically whenever main is updated — which only happens
+# after a PR has passed CI and been merged. This is deliberately a
+# separate workflow/trigger from production (see deploy-production.yml)
+# so that a staging deploy can NEVER accidentally push to production.
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Render (and Railway/Netlify) expose a "Deploy Hook" URL for each
+      # service: calling it triggers a fresh deploy of the latest commit.
+      # Store it as a repo secret (Settings > Secrets and variables >
+      # Actions) named RENDER_STAGING_DEPLOY_HOOK — never commit it directly.
+      - name: Trigger staging deploy
+        run: curl -f -s "${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}"

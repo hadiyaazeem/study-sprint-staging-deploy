@@ -1,0 +1,36 @@
+name: Deploy to Production
+
+# Deliberately NOT triggered by push to main. It only runs when someone
+# manually starts it (workflow_dispatch), and even then it must wait for
+# approval because it targets the "production" GitHub Environment, which
+# is configured (Settings > Environments > production > Required reviewers)
+# to pause every run until an approver signs off.
+#
+# This is the manual gate between staging and production: staging deploys
+# automatically on every merge (fast feedback), production never does
+# (deliberate, reviewed decision).
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Trigger production deploy
+        run: curl -f -s "${{ secrets.RENDER_PRODUCTION_DEPLOY_HOOK }}"
